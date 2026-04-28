@@ -3,6 +3,7 @@ import java.awt.*;
 import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Map;
+
 /**
  * Renderer - draws the Cybergrind to the Swing output every 220 ms.
  * Takes a lock-safe snapshot from GameState, then does all I/O outside the lock.
@@ -20,55 +21,56 @@ public class Renderer extends JPanel implements Runnable {
     private boolean dead = false;
     private int deathLineIndex = 0;
     private boolean gameOverScreen = false;
-
+    // needs an autoscroll to accommodate for lower window size, but I'm lowkenuinely too lazy, I've remade the render too many times
+    // already I'm not even using fancy comments, did you know this used to be a terminal GUI?
     private static final Object[][] DEATH_LINES = {
-            {"WARNING: EXTREME DAMAGE SUSTAINED.",          "orange"},
-            {"RUNNING DIAGNOSTIC",                          "orange"},
-            {"ERROR: ARM CORE MODULE #1 NOT RESPONDING",   "red"},
-            {"ERROR: ARM CORE MODULE #2 NOT RESPONDING",   "red"},
-            {"WARNING: COMBAT SYSTEMS INOPERABLE",         "orange"},
-            {"ATTEMPTING RECONSTRUCTION",                  "orange"},
-            {"ERROR: SELF-REPAIR NEXUS NOT RESPONDING",    "red"},
-            {"INSUFFICIENT BLOOD.",                        "red"},
-            {"INSUFFICIENT BLOOD.",                        "red"},
-            {"INITIATING ESCAPE PROTOCOL",                 "orange"},
-            {"ATTEMPTING CONNECTION WITH LIMBIC MODULES",  "orange"},
-            {"ERROR: LEG CORE MODULE #1 NOT RESPONDING",   "red"},
-            {"ERROR: LEG CORE MODULE #2 NOT RESPONDING",   "red"},
+            {"WARNING: EXTREME DAMAGE SUSTAINED.", "orange"},
+            {"RUNNING DIAGNOSTIC", "orange"},
+            {"ERROR: ARM CORE MODULE #1 NOT RESPONDING", "red"},
+            {"ERROR: ARM CORE MODULE #2 NOT RESPONDING", "red"},
+            {"WARNING: COMBAT SYSTEMS INOPERABLE", "orange"},
+            {"ATTEMPTING RECONSTRUCTION", "orange"},
+            {"ERROR: SELF-REPAIR NEXUS NOT RESPONDING", "red"},
+            {"INSUFFICIENT BLOOD.", "red"},
+            {"INSUFFICIENT BLOOD.", "red"},
+            {"INITIATING ESCAPE PROTOCOL", "orange"},
+            {"ATTEMPTING CONNECTION WITH LIMBIC MODULES", "orange"},
+            {"ERROR: LEG CORE MODULE #1 NOT RESPONDING", "red"},
+            {"ERROR: LEG CORE MODULE #2 NOT RESPONDING", "red"},
             {"WARNING: UNABLE TO SUSTAIN MOTOR FUNCTIONS", "orange"},
-            {"ERROR: VISUAL CORTEX MALFUNCTION",           "red"},
-            {"ERROR: LIMBIC FUNCTION NOT RESPONDING",      "red"},
-            {"INSUFFICIENT BLOOD.",                        "red"},
-            {"INSUFFICIENT BLOOD.",                        "red"},
+            {"ERROR: VISUAL CORTEX MALFUNCTION", "red"},
+            {"ERROR: LIMBIC FUNCTION NOT RESPONDING", "red"},
+            {"INSUFFICIENT BLOOD.", "red"},
+            {"INSUFFICIENT BLOOD.", "red"},
             {"WARNING: UNABLE TO SUSTAIN INTERNAL ORGANS", "orange"},
-            {"! PULSE FAILURE !",                          "red"},
-            {"! PULSE FAILURE !",                          "red"},
-            {"! PULSE FAILURE !",                          "red"},
-            {"-!- SHUTDOWN IMMINENT -!-",                  "red"},
+            {"! PULSE FAILURE !", "red"},
+            {"! PULSE FAILURE !", "red"},
+            {"! PULSE FAILURE !", "red"},
+            {"-!- SHUTDOWN IMMINENT -!-", "red"},
             {"ERROR: NO VOCAL INTERFACE DETECTED. UNABLE TO COMPLETE TASK", "red"},
-            {"! PULSE FAILURE !",                          "red"},
-            {"! PULSE FAILURE !",                          "red"},
-            {"INSUFFICIENT BLOOD",                         "red"},
-            {"INSUFFICIENT BLOOD",                         "red"},
+            {"! PULSE FAILURE !", "red"},
+            {"! PULSE FAILURE !", "red"},
+            {"INSUFFICIENT BLOOD", "red"},
+            {"INSUFFICIENT BLOOD", "red"},
             {"WARNING: UNABLE TO SUSTAIN BASIC FUNCTIONS", "orange"},
-            {"-!- SHUTDOWN IMMINENT -!-",                  "red"},
-            {"-!- SHUTDOWN IMMINENT -!-",                  "red"},
-            {"I DON'T WANT TO DIE.",                       "red"},
-            {"I DON'T WANT TO DIE.",                       "red"},
-            {"I DON'T WANT TO DIE.",                       "red"},
-            {"I DON'T WANT TO DIE.",                       "red"},
-            {"I DON'T WANT TO DIE.",                       "red"},
-            {"I DON'T WANT TO DIE.",                       "red"},
+            {"-!- SHUTDOWN IMMINENT -!-", "red"},
+            {"-!- SHUTDOWN IMMINENT -!-", "red"},
+            {"I DON'T WANT TO DIE.", "red"},
+            {"I DON'T WANT TO DIE.", "red"},
+            {"I DON'T WANT TO DIE.", "red"},
+            {"I DON'T WANT TO DIE.", "red"},
+            {"I DON'T WANT TO DIE.", "red"},
+            {"I DON'T WANT TO DIE.", "red"},
     };
 
-    private static final Color BG        = new Color(0x0A0A0A);
-    private static final Color PANEL     = new Color(0x111111);
-    private static final Color GREY_MID  = new Color(0x2A2A2A);
-    private static final Color WHITE     = new Color(0xEEEEEE);
-    private static final Color RED       = new Color(0xCC0000);
-    private static final Color ORANGE    = new Color(0xFF8800);
-    private static final Color CYAN      = new Color(0x00CCCC);
-    private static final Color BLUE      = new Color(0x0B03FF);
+    private static final Color BG = new Color(0x0A0A0A);
+    private static final Color PANEL = new Color(0x111111);
+    private static final Color GREY_MID = new Color(0x2A2A2A);
+    private static final Color WHITE = new Color(0xEEEEEE);
+    private static final Color RED = new Color(0xCC0000);
+    private static final Color ORANGE = new Color(0xFF8800);
+    private static final Color CYAN = new Color(0x00CCCC);
+    private static final Color BLUE = new Color(0x0B03FF);
 
     public Renderer(GameState state) {
         this.state = state;
@@ -76,6 +78,7 @@ public class Renderer extends JPanel implements Runnable {
         loadFont();
     }
 
+    // GOD bless VCR OSD Mono
     private void loadFont() {
         try (InputStream is = getClass().getResourceAsStream("/VCR_OSD_Mono.ttf")) {
             if (is != null) {
@@ -99,7 +102,6 @@ public class Renderer extends JPanel implements Runnable {
         hitFlash.put(x + "," + y, 6);
     }
 
-    /** Call this from game logic when V1's HP hits 0. */
     public void triggerDeath() {
         dead = true;
         deathLineIndex = 0;
@@ -153,13 +155,14 @@ public class Renderer extends JPanel implements Runnable {
             Thread.currentThread().interrupt();
         }
     }
+
     // death stuff
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
         Graphics2D g2 = (Graphics2D) g;
 
-        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,  RenderingHints.VALUE_ANTIALIAS_ON);
+        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
 
         // Clear to black
@@ -178,8 +181,8 @@ public class Renderer extends JPanel implements Runnable {
 
         if (snap == null) return;
 
-        int ox = (int)(Math.random() * shake * 6 - shake * 3);
-        int oy = (int)(Math.random() * shake * 6 - shake * 3);
+        int ox = (int) (Math.random() * shake * 6 - shake * 3);
+        int oy = (int) (Math.random() * shake * 6 - shake * 3);
         g2.translate(ox, oy);
 
         drawBackground(g2);
@@ -198,7 +201,7 @@ public class Renderer extends JPanel implements Runnable {
         int lineHeight = 22;
 
         for (int i = 0; i < deathLineIndex && i < DEATH_LINES.length; i++) {
-            String text  = (String) DEATH_LINES[i][0];
+            String text = (String) DEATH_LINES[i][0];
             String color = (String) DEATH_LINES[i][1];
 
             g2.setColor(color.equals("orange") ? ORANGE : RED);
@@ -249,13 +252,16 @@ public class Renderer extends JPanel implements Runnable {
         g2.setColor(BG);
         g2.fillRect(0, 0, getWidth(), getHeight());
     }
+
     // style
     private static final String[] STYLE_LABELS = {"D", "C", "B", "A", "S", "SS"};
+
     private String getStyleLabel(int style) {
         if (style < 0) return "D";
         if (style >= STYLE_LABELS.length) return "SSS";
         return STYLE_LABELS[style];
     }
+
     // Header/Stats
     private void drawHeader(Graphics2D g2) {
         g2.setFont(vcrFont.deriveFont(Font.BOLD, 22f));
@@ -278,14 +284,14 @@ public class Renderer extends JPanel implements Runnable {
     }
 
     private void drawBars(Graphics2D g2) {
-        drawBar(g2, "HP",    snap.hp,    100, CYAN, 40, 120);
-        drawBar(g2, "BLOOD", snap.blood, 100, RED,  40, 150);
+        drawBar(g2, "HP", snap.hp, 100, CYAN, 40, 120);
+        drawBar(g2, "BLOOD", snap.blood, 100, RED, 40, 150);
     }
 
     private void drawBar(Graphics2D g2, String label, double val, double max,
                          Color c, int x, int y) {
-        int w    = 260;
-        int fill = (int)((val / max) * w);
+        int w = 260;
+        int fill = (int) ((val / max) * w);
 
         g2.setColor(PANEL);
         g2.fillRoundRect(x, y - 12, w, 16, 10, 10);
@@ -297,13 +303,14 @@ public class Renderer extends JPanel implements Runnable {
         g2.fillRoundRect(x, y - 12, fill, 16, 10, 10);
 
         g2.setColor(WHITE);
-        g2.drawString(label + " " + (int)val, x + w + 10, y);
+        g2.drawString(label + " " + (int) val, x + w + 10, y);
     }
+
     // Grid
     private void drawGrid(Graphics2D g2) {
         int startX = 40;
         int startY = 200;
-        int size   = 16;
+        int size = 16;
 
         for (int y = 0; y < GameState.GRID; y++)
             for (int x = 0; x < GameState.GRID; x++)
@@ -319,13 +326,13 @@ public class Renderer extends JPanel implements Runnable {
 
         for (int[] e : snap.enemies) {
             if (e[0] == x && e[1] == y) {
-                String key  = x + "," + y;
-                int    flash = hitFlash.getOrDefault(key, 0);
+                String key = x + "," + y;
+                int flash = hitFlash.getOrDefault(key, 0);
 
                 Color c = switch (e[2]) {
                     case 0 -> new Color(180, 180, 180);
-                    case 1 -> new Color(80,  200, 255);
-                    case 2 -> new Color(255, 80,  200);
+                    case 1 -> new Color(80, 200, 255);
+                    case 2 -> new Color(255, 80, 200);
                     default -> RED;
                 };
 
